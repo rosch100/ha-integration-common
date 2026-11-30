@@ -16,4 +16,7 @@ permissions: {}
 
 jobs:
   actionlint:
+    # The called workflow needs contents: read; the caller must grant it.
+    permissions:
+      contents: read
     uses: ./.github/workflows/ha-actionlint.yml

@@ -1,0 +1,67 @@
+# Reusable HACS release workflow for Home Assistant custom integrations.
+# - Tag v*.*.* (e.g. v0.9.0) -> normal release
+# - Tag v*.*.*b* or v*.*.*-beta.* (e.g. v0.9.0b1) -> pre-release
+# - Release text: docs/releases/v{version}.md (otherwise GitHub auto-generated notes)
+name: HA integration release
+
+on:
+  workflow_call:
+    inputs:
+      domain:
+        description: Integration domain; the manifest lives in custom_components/<domain>
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  release:
+    name: GitHub Release
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-latest"]') }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      DOMAIN: ${{ inputs.domain }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify manifest version matches tag
+        env:
+          TAG_VERSION: ${{ github.ref_name }}
+        run: |
+          TAG_VERSION="${TAG_VERSION#v}"
+          MANIFEST="custom_components/${DOMAIN}/manifest.json"
+          MANIFEST_VERSION="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$MANIFEST")"
+          if [ "$TAG_VERSION" != "$MANIFEST_VERSION" ]; then
+            echo "Tag version ($TAG_VERSION) does not match manifest.json ($MANIFEST_VERSION)"
+            exit 1
+          fi
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          NOTES_FILE="docs/releases/${TAG}.md"
+          TITLE="Release ${TAG}"
+          EXTRA=()
+          if [[ "$TAG" == *b* || "$TAG" == *beta* ]]; then
+            EXTRA+=( --prerelease )
+          fi
+          if [ -f "$NOTES_FILE" ]; then
+            echo "Using release notes from $NOTES_FILE"
+            NOTES_ARGS=( --notes-file "$NOTES_FILE" )
+          else
+            echo "No release notes at $NOTES_FILE; using auto-generated notes"
+            NOTES_ARGS=( --generate-notes )
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; updating notes/title"
+            gh release edit "$TAG" --title "$TITLE" "${EXTRA[@]}" "${NOTES_ARGS[@]}"
+          else
+            gh release create "$TAG" --title "$TITLE" "${EXTRA[@]}" "${NOTES_ARGS[@]}"
+          fi

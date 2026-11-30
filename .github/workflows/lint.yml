@@ -1,0 +1,19 @@
+# Self-check of this repository: lints its own workflow files.
+name: Lint
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  actionlint:
+    uses: ./.github/workflows/ha-actionlint.yml

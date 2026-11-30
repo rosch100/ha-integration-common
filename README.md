@@ -1,0 +1,71 @@
+# ha-integration-common
+
+Shared CI, release and configuration for Home Assistant custom integrations
+(`ha-powermaster`, `ha-powerchute`). This repository is the single source of truth for these files.
+
+## Contents
+
+| Path | Purpose |
+|---|---|
+| `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift check |
+| `.github/workflows/ha-release.yml` | Reusable HACS release for tags `v*` |
+| `.github/workflows/ha-actionlint.yml` | Reusable actionlint for the calling repository |
+| `scripts/check-drift.sh` | Checks that a consumer repository matches the templates |
+| `templates/` | Files that consumers must keep identical (see drift check) |
+
+## Using it in an integration repository
+
+Pin the reusable workflows to a commit SHA (Dependabot updates these pins).
+
+`.github/workflows/ci.yml`:
+
+```yaml
+jobs:
+  ci:
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@<sha> # v1.0.0
+    permissions:
+      contents: read
+      pull-requests: write
+    with:
+      domain: <integration-domain>
+      lint-only: ${{ github.event.inputs.lint-only == 'true' }}
+      skip-coverage: ${{ github.event.inputs.skip-coverage == 'true' }}
+```
+
+`.github/workflows/release.yml` (tags `v*`):
+
+```yaml
+jobs:
+  release:
+    uses: rosch100/ha-integration-common/.github/workflows/ha-release.yml@<sha> # v1.0.0
+    permissions:
+      contents: write
+    with:
+      domain: <integration-domain>
+```
+
+`.github/workflows/actionlint.yml` uses the template `templates/github/workflows/actionlint.yml`
+unchanged.
+
+## Shared configuration
+
+The consumer keeps copies of these files, because GitHub, pre-commit, dependabot and Ruff
+cannot read them from another repository. The CI job `Shared config drift` fails when a copy
+differs from the template:
+
+- `pytest.ini`
+- `.pre-commit-config.yaml`
+- `.github/dependabot.yml`
+- `.github/workflows/actionlint.yml`
+- `scripts/requirements-test.txt`
+- `[tool.ruff]` section of `pyproject.toml`
+- `.gitignore`: every line of `templates/gitignore-base` must be present
+
+Project-specific content (name, description, dependencies, integration code) stays in the consumer.
+
+To change shared configuration: change the template here, release a new tag, and update the copies
+in the consumers.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

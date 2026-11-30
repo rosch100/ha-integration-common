@@ -60,8 +60,13 @@ jobs:
             NOTES_ARGS=( --generate-notes )
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; updating notes/title"
-            gh release edit "$TAG" --title "$TITLE" "${EXTRA[@]}" "${NOTES_ARGS[@]}"
+            echo "Release $TAG already exists; updating title and prerelease flag"
+            # gh release edit does not support --generate-notes: only pass notes when a notes file exists.
+            EDIT_ARGS=( --title "$TITLE" "${EXTRA[@]}" )
+            if [ -f "$NOTES_FILE" ]; then
+              EDIT_ARGS+=( --notes-file "$NOTES_FILE" )
+            fi
+            gh release edit "$TAG" "${EDIT_ARGS[@]}"
           else
             gh release create "$TAG" --title "$TITLE" "${EXTRA[@]}" "${NOTES_ARGS[@]}"
           fi

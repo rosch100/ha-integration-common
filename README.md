@@ -22,7 +22,7 @@ Pin the reusable workflows to a commit SHA (Dependabot updates these pins).
 ```yaml
 jobs:
   ci:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@<sha> # v1.0.0
+    uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@<sha> # v1.0.1
     permissions:
       contents: read
       pull-requests: write
@@ -37,7 +37,7 @@ jobs:
 ```yaml
 jobs:
   release:
-    uses: rosch100/ha-integration-common/.github/workflows/ha-release.yml@<sha> # v1.0.0
+    uses: rosch100/ha-integration-common/.github/workflows/ha-release.yml@<sha> # v1.0.1
     permissions:
       contents: write
     with:

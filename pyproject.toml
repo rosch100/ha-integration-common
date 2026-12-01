@@ -1,0 +1,23 @@
+# Tool configuration of this repository. The [tool.ruff] section at the end is the shared
+# one from templates/pyproject-ruff.toml; it must stay the last section (see check-drift.sh).
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+src = ["custom_components", "tests"]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "UP",
+  "B",
+  "SIM",
+]
+ignore = [
+  "E501",
+  "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["SIM117"]

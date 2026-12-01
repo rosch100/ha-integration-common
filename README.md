@@ -12,6 +12,7 @@ Shared CI, release and configuration for Home Assistant custom integrations
 | `.github/workflows/ha-actionlint.yml` | Reusable actionlint for the calling repository |
 | `scripts/check-drift.sh` | Checks that a consumer repository matches the templates |
 | `templates/` | Files that consumers must keep identical (see drift check) |
+| `modules/shutdown_calibration.py` | Automatic calibration of the shutdown settings (retry backoff, OS shutdown source, problem log); copied into `custom_components/<domain>/` |
 
 ## Using it in an integration repository
 
@@ -58,13 +59,15 @@ differs from the template:
 - `.github/dependabot.yml`
 - `.github/workflows/actionlint.yml`
 - `scripts/requirements-test.txt`
+- `custom_components/<domain>/shutdown_calibration.py` (copy of `modules/shutdown_calibration.py`)
 - `[tool.ruff]` section of `pyproject.toml`
 - `.gitignore`: every line of `templates/gitignore-base` must be present
 
 Project-specific content (name, description, dependencies, integration code) stays in the consumer.
 
 To change shared configuration: change the template here, release a new tag, and update the copies
-in the consumers.
+in the consumers. The shared module is a plain copy as well: change `modules/shutdown_calibration.py`
+here and copy it to every consumer in the same change, or the drift check fails there.
 
 ## License
 

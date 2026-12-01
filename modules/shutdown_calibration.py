@@ -11,7 +11,6 @@ device-specific parts (choices, limits, settings and their write) stay in the in
 from __future__ import annotations
 
 import logging
-import time
 from collections.abc import Callable, Sequence
 from typing import Final, Literal
 

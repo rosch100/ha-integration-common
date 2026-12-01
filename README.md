@@ -10,9 +10,27 @@ Shared CI, release and configuration for Home Assistant custom integrations
 | `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift check |
 | `.github/workflows/ha-release.yml` | Reusable HACS release for tags `v*` |
 | `.github/workflows/ha-actionlint.yml` | Reusable actionlint for the calling repository |
+| `.github/workflows/ci.yml` | CI of this repository: Ruff, tests with 100 % coverage, shellcheck |
+| `.github/workflows/lint.yml` | actionlint for the workflow files of this repository |
+| `tests/` | Tests of the shared module and of `scripts/check-drift.sh` |
 | `scripts/check-drift.sh` | Checks that a consumer repository matches the templates |
 | `templates/` | Files that consumers must keep identical (see drift check) |
 | `modules/shutdown_calibration.py` | Automatic calibration of the shutdown settings (retry backoff, OS shutdown source, problem log); copied into `custom_components/<domain>/` |
+
+## Checks of this repository
+
+Run locally (Python 3.14):
+
+```bash
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check .
+pytest --cov=shutdown_calibration --cov-fail-under=100
+shellcheck scripts/*.sh
+```
+
+- `tests/test_shutdown_calibration.py` covers the shared module completely.
+- `tests/test_check_drift.py` builds a matching and a diverging consumer repository in a temporary
+  folder and checks that `scripts/check-drift.sh` accepts the first and rejects the second.
 
 ## Using it in an integration repository
 

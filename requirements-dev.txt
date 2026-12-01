@@ -1,0 +1,4 @@
+# Development and CI tools of this repository (Python 3.14).
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.6

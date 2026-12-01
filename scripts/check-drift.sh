@@ -6,6 +6,7 @@ set -euo pipefail
 shared="${1:?usage: check-drift.sh <shared-dir> <domain>}"
 domain="${2:?usage: check-drift.sh <shared-dir> <domain>}"
 templates="${shared}/templates"
+modules="${shared}/modules"
 failed=0
 
 fail() {
@@ -20,6 +21,7 @@ identical=(
   ".github/dependabot.yml:${templates}/github/dependabot.yml"
   ".github/workflows/actionlint.yml:${templates}/github/workflows/actionlint.yml"
   "scripts/requirements-test.txt:${templates}/requirements-test.txt"
+  "custom_components/${domain}/shutdown_calibration.py:${modules}/shutdown_calibration.py"
 )
 for pair in "${identical[@]}"; do
   target="${pair%%:*}"

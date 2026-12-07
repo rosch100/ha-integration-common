@@ -132,23 +132,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # GitHub's license detection can lag behind for PRs; for PRs we ignore
-      # only the license check to avoid blocking CI until the default branch
-      # metadata is updated.
-      - name: HACS validation (pull request)
-        if: github.event_name == 'pull_request'
-        uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
-        with:
-          category: integration
-          comment: true
-          ignore: license
-
+      # No `ignore` keys: HACS default submissions require a clean validation run.
       - name: HACS validation
-        if: github.event_name != 'pull_request'
         uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
         with:
           category: integration
-          comment: false
+          comment: ${{ github.event_name == 'pull_request' }}
 
   hassfest:
     name: hassfest

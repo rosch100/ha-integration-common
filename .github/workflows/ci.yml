@@ -68,7 +68,7 @@ jobs:
 
       # The drift tests run check-drift.sh with bash, which the runner provides.
       - name: Run tests with coverage of the shared module
-        run: pytest --cov=shutdown_calibration --cov-fail-under=100 --cov-report=term-missing
+        run: pytest --cov=shutdown_calibration --cov=os_shutdown_measurement --cov-fail-under=100 --cov-report=term-missing
 
   shellcheck:
     name: shellcheck

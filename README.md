@@ -16,6 +16,9 @@ Shared CI, release and configuration for Home Assistant custom integrations
 | `scripts/check-drift.sh` | Checks that a consumer repository matches the templates |
 | `templates/` | Files that consumers must keep identical (see drift check) |
 | `modules/shutdown_calibration.py` | Automatic calibration of the shutdown settings (retry backoff, OS shutdown source, problem log); copied into `custom_components/<domain>/` |
+| `modules/os_shutdown_measurement.py` | Pure helpers to parse and store measured OS shutdown duration; copied into `custom_components/<domain>/` |
+| `modules/os_shutdown_measure.py` | Home Assistant helpers for OS shutdown measurement (Store, HassOS journal, guided/ping); copied into `custom_components/<domain>/`; covered by consumer tests |
+| `modules/controls.py` | Shared writable config entity bases (`IntegrationControl`, `OptionControl`, `OptionSwitch`); copied into `custom_components/<domain>/` |
 
 ## Checks of this repository
 
@@ -24,11 +27,12 @@ Run locally (Python 3.14):
 ```bash
 pip install -r requirements-dev.txt
 ruff check . && ruff format --check .
-pytest --cov=shutdown_calibration --cov-fail-under=100
+pytest --cov=shutdown_calibration --cov=os_shutdown_measurement --cov-fail-under=100
 shellcheck scripts/*.sh
 ```
 
-- `tests/test_shutdown_calibration.py` covers the shared module completely.
+- `tests/test_shutdown_calibration.py` and `tests/test_os_shutdown_measurement.py` cover the pure shared modules completely.
+- `modules/os_shutdown_measure.py` and `modules/controls.py` need Home Assistant; they are covered by the consumer integration tests.
 - `tests/test_check_drift.py` builds a matching and a diverging consumer repository in a temporary
   folder and checks that `scripts/check-drift.sh` accepts the first and rejects the second.
 
@@ -78,14 +82,17 @@ differs from the template:
 - `.github/workflows/actionlint.yml`
 - `scripts/requirements-test.txt`
 - `custom_components/<domain>/shutdown_calibration.py` (copy of `modules/shutdown_calibration.py`)
+- `custom_components/<domain>/os_shutdown_measurement.py` (copy of `modules/os_shutdown_measurement.py`)
+- `custom_components/<domain>/os_shutdown_measure.py` (copy of `modules/os_shutdown_measure.py`)
+- `custom_components/<domain>/controls.py` (copy of `modules/controls.py`)
 - `[tool.ruff]` section of `pyproject.toml`
 - `.gitignore`: every line of `templates/gitignore-base` must be present
 
 Project-specific content (name, description, dependencies, integration code) stays in the consumer.
 
 To change shared configuration: change the template here, release a new tag, and update the copies
-in the consumers. The shared module is a plain copy as well: change `modules/shutdown_calibration.py`
-here and copy it to every consumer in the same change, or the drift check fails there.
+in the consumers. Shared modules are plain copies as well: change the file under `modules/` here
+and copy it to every consumer in the same change, or the drift check fails there.
 
 ## License
 

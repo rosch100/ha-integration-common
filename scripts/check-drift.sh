@@ -22,6 +22,9 @@ identical=(
   ".github/workflows/actionlint.yml:${templates}/github/workflows/actionlint.yml"
   "scripts/requirements-test.txt:${templates}/requirements-test.txt"
   "custom_components/${domain}/shutdown_calibration.py:${modules}/shutdown_calibration.py"
+  "custom_components/${domain}/os_shutdown_measurement.py:${modules}/os_shutdown_measurement.py"
+  "custom_components/${domain}/os_shutdown_measure.py:${modules}/os_shutdown_measure.py"
+  "custom_components/${domain}/controls.py:${modules}/controls.py"
 )
 for pair in "${identical[@]}"; do
   target="${pair%%:*}"

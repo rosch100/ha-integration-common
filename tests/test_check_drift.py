@@ -20,6 +20,11 @@ IDENTICAL: dict[str, str] = {
     ".github/workflows/actionlint.yml": "templates/github/workflows/actionlint.yml",
     "scripts/requirements-test.txt": "templates/requirements-test.txt",
     f"custom_components/{DOMAIN}/shutdown_calibration.py": "modules/shutdown_calibration.py",
+    f"custom_components/{DOMAIN}/os_shutdown_measurement.py": (
+        "modules/os_shutdown_measurement.py"
+    ),
+    f"custom_components/{DOMAIN}/os_shutdown_measure.py": "modules/os_shutdown_measure.py",
+    f"custom_components/{DOMAIN}/controls.py": "modules/controls.py",
 }
 
 

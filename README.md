@@ -70,6 +70,14 @@ jobs:
 `.github/workflows/actionlint.yml` uses the template `templates/github/workflows/actionlint.yml`
 unchanged.
 
+`.github/workflows/auto-merge.yml` uses the template `templates/github/workflows/auto-merge.yml`
+unchanged (enables squash auto-merge on non-draft same-repo PRs).
+
+`.coderabbit.yaml` uses the template `templates/coderabbit.yaml` unchanged. Install the
+[CodeRabbit GitHub App](https://github.com/apps/coderabbitai/installations/new) on the consumer
+repository. Apply `templates/github/rulesets/required-ci.json` as a repository ruleset and set
+`allow_auto_merge=true` so Dependabot/feature PRs merge after CI.
+
 ## Shared configuration
 
 The consumer keeps copies of these files, because GitHub, pre-commit, dependabot and Ruff
@@ -78,8 +86,10 @@ differs from the template:
 
 - `pytest.ini`
 - `.pre-commit-config.yaml`
+- `.coderabbit.yaml`
 - `.github/dependabot.yml`
 - `.github/workflows/actionlint.yml`
+- `.github/workflows/auto-merge.yml`
 - `scripts/requirements-test.txt`
 - `custom_components/<domain>/shutdown_calibration.py` (copy of `modules/shutdown_calibration.py`)
 - `custom_components/<domain>/os_shutdown_measurement.py` (copy of `modules/os_shutdown_measurement.py`)

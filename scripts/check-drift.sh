@@ -18,8 +18,10 @@ fail() {
 identical=(
   "pytest.ini:${templates}/pytest.ini"
   ".pre-commit-config.yaml:${templates}/.pre-commit-config.yaml"
+  ".coderabbit.yaml:${templates}/coderabbit.yaml"
   ".github/dependabot.yml:${templates}/github/dependabot.yml"
   ".github/workflows/actionlint.yml:${templates}/github/workflows/actionlint.yml"
+  ".github/workflows/auto-merge.yml:${templates}/github/workflows/auto-merge.yml"
   "scripts/requirements-test.txt:${templates}/requirements-test.txt"
   "custom_components/${domain}/shutdown_calibration.py:${modules}/shutdown_calibration.py"
   "custom_components/${domain}/os_shutdown_measurement.py:${modules}/os_shutdown_measurement.py"

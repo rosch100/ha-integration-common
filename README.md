@@ -7,13 +7,14 @@ Shared CI, release and configuration for Home Assistant custom integrations
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift check |
+| `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift, Marketplace readiness |
 | `.github/workflows/ha-release.yml` | Reusable HACS release for tags `v*` |
 | `.github/workflows/ha-actionlint.yml` | Reusable actionlint for the calling repository |
 | `.github/workflows/ci.yml` | CI of this repository: Ruff, tests with 100 % coverage, shellcheck |
 | `.github/workflows/lint.yml` | actionlint for the workflow files of this repository |
 | `tests/` | Tests of the shared module and of `scripts/check-drift.sh` |
 | `scripts/check-drift.sh` | Checks that a consumer repository matches the templates |
+| `scripts/check-marketplace.sh` | Checks Marketplace/HACS readiness (categories, brand icons, CONFIG_SCHEMA) |
 | `templates/` | Files that consumers must keep identical (see drift check) |
 | `modules/shutdown_calibration.py` | Automatic calibration of the shutdown settings (retry backoff, OS shutdown source, problem log); copied into `custom_components/<domain>/` |
 | `modules/os_shutdown_measurement.py` | Pure helpers to parse and store measured OS shutdown duration; copied into `custom_components/<domain>/` |
@@ -35,6 +36,8 @@ shellcheck scripts/*.sh
 - `modules/os_shutdown_measure.py` and `modules/controls.py` need Home Assistant; they are covered by the consumer integration tests.
 - `tests/test_check_drift.py` builds a matching and a diverging consumer repository in a temporary
   folder and checks that `scripts/check-drift.sh` accepts the first and rejects the second.
+- `tests/test_check_marketplace.py` checks that `scripts/check-marketplace.sh` accepts a catalog-ready
+  consumer and rejects missing categories, bad brand icons, or a missing `CONFIG_SCHEMA`.
 
 ## Using it in an integration repository
 

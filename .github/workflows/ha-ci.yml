@@ -154,6 +154,32 @@ jobs:
       - name: Run hassfest
         uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
 
+  marketplace:
+    name: Marketplace readiness
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out code from GitHub
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Same commit as this reusable workflow pin, so the script matches the workflow.
+      - name: Check out shared Marketplace checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: rosch100/ha-integration-common
+          ref: ${{ github.job_workflow_sha }}
+          path: _shared
+          persist-credentials: false
+
+      - name: Run Marketplace readiness checks
+        env:
+          DOMAIN: ${{ inputs.domain }}
+        run: bash _shared/scripts/check-marketplace.sh "${DOMAIN}"
+
   # Single gate for humans/agents; individual jobs stay required in ruleset.
   ci:
     name: CI
@@ -164,6 +190,7 @@ jobs:
       - pytest
       - hacs
       - hassfest
+      - marketplace
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     permissions: {}
@@ -175,10 +202,11 @@ jobs:
           PYTEST: ${{ needs.pytest.result }}
           HACS: ${{ needs.hacs.result }}
           HASSFEST: ${{ needs.hassfest.result }}
+          MARKETPLACE: ${{ needs.marketplace.result }}
         run: |
           set -euo pipefail
           failed=0
-          for name_result in "ruff:${RUFF}" "drift:${DRIFT}" "pytest:${PYTEST}" "hacs:${HACS}" "hassfest:${HASSFEST}"; do
+          for name_result in "ruff:${RUFF}" "drift:${DRIFT}" "pytest:${PYTEST}" "hacs:${HACS}" "hassfest:${HASSFEST}" "marketplace:${MARKETPLACE}"; do
             name="${name_result%%:*}"
             result="${name_result##*:}"
             echo "${name}=${result}"

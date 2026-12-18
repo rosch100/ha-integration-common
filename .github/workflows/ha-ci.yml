@@ -166,26 +166,19 @@ jobs:
         with:
           persist-credentials: false
 
-      # github.workflow_sha is the commit of this reusable workflow when called via uses@.
+      # Same pattern as drift: shared scripts are read from main.
       - name: Check out shared Marketplace checks
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: rosch100/ha-integration-common
-          ref: ${{ github.workflow_sha }}
+          ref: main
           path: _shared
           persist-credentials: false
 
       - name: Run Marketplace readiness checks
         env:
           DOMAIN: ${{ inputs.domain }}
-        run: |
-          set -euo pipefail
-          script="_shared/scripts/check-marketplace.sh"
-          if [ ! -f "${script}" ]; then
-            echo "::error::${script} fehlt (workflow_sha=${{ github.workflow_sha }})"
-            exit 1
-          fi
-          bash "${script}" "${DOMAIN}"
+        run: bash _shared/scripts/check-marketplace.sh "${DOMAIN}"
 
   # Single gate for humans/agents; individual jobs stay required in ruleset.
   ci:

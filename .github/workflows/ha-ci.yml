@@ -1,7 +1,8 @@
 # Reusable CI for Home Assistant custom integrations (HACS + hassfest + pytest + ruff).
 # Called by a consumer repository with `uses:`. The consumer passes its integration domain.
 # Action versions are pinned by commit SHA with the release as comment.
-# Schedule, push, pull_request and workflow_dispatch all run Ruff and pytest unless lint-only.
+# Push, pull_request and workflow_dispatch run the full suite unless lint-only.
+# Schedule runs the same suite only when main changed since the last successful CI.
 name: HA integration CI
 
 on:
@@ -30,8 +31,42 @@ on:
 permissions: {}
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - name: Decide whether this run has changes
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" != "schedule" ]; then
+            echo "run=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          last="$(
+            gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?branch=${GITHUB_REF_NAME}&status=success&per_page=1" \
+              --jq '.workflow_runs[0].head_sha // empty'
+          )"
+          if [ -n "${last}" ] && [ "${last}" = "${GITHUB_SHA}" ]; then
+            echo "No changes on ${GITHUB_REF_NAME} since last successful CI (${last}); skipping nightly jobs."
+            echo "run=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "run=true" >> "${GITHUB_OUTPUT}"
+          fi
+
   ruff:
     name: Ruff
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 10
     permissions:
@@ -56,6 +91,8 @@ jobs:
 
   drift:
     name: Shared config drift
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     permissions:
@@ -83,7 +120,8 @@ jobs:
 
   pytest:
     name: pytest
-    if: ${{ !inputs.lint-only }}
+    needs: changes
+    if: needs.changes.outputs.run == 'true' && !inputs.lint-only
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 20
     permissions:
@@ -118,6 +156,8 @@ jobs:
 
   hacs:
     name: HACS validate
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 10
     permissions:
@@ -139,6 +179,8 @@ jobs:
 
   hassfest:
     name: hassfest
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 10
     permissions:
@@ -154,6 +196,8 @@ jobs:
 
   marketplace:
     name: Marketplace readiness
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 5
     permissions:
@@ -183,6 +227,7 @@ jobs:
     name: CI
     if: always()
     needs:
+      - changes
       - ruff
       - drift
       - pytest
@@ -195,6 +240,8 @@ jobs:
     steps:
       - name: Check job results
         env:
+          CHANGES: ${{ needs.changes.result }}
+          RUN: ${{ needs.changes.outputs.run }}
           RUFF: ${{ needs.ruff.result }}
           DRIFT: ${{ needs.drift.result }}
           PYTEST: ${{ needs.pytest.result }}
@@ -203,6 +250,15 @@ jobs:
           MARKETPLACE: ${{ needs.marketplace.result }}
         run: |
           set -euo pipefail
+          echo "changes=${CHANGES} run=${RUN}"
+          if [ "${CHANGES}" != "success" ]; then
+            echo "::error::Required job 'changes' finished with '${CHANGES}'"
+            exit 1
+          fi
+          if [ "${RUN}" != "true" ]; then
+            echo "Skipping remaining jobs: no changes since last successful CI."
+            exit 0
+          fi
           failed=0
           for name_result in "ruff:${RUFF}" "drift:${DRIFT}" "pytest:${PYTEST}" "hacs:${HACS}" "hassfest:${HASSFEST}" "marketplace:${MARKETPLACE}"; do
             name="${name_result%%:*}"

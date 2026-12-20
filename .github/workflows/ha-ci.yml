@@ -1,6 +1,7 @@
 # Reusable CI for Home Assistant custom integrations (HACS + hassfest + pytest + ruff).
 # Called by a consumer repository with `uses:`. The consumer passes its integration domain.
 # Action versions are pinned by commit SHA with the release as comment.
+# Schedule, push, pull_request and workflow_dispatch all run Ruff and pytest unless lint-only.
 name: HA integration CI
 
 on:
@@ -31,7 +32,6 @@ permissions: {}
 jobs:
   ruff:
     name: Ruff
-    if: github.event_name != 'schedule'
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 10
     permissions:
@@ -83,9 +83,7 @@ jobs:
 
   pytest:
     name: pytest
-    if: |
-      github.event_name != 'schedule'
-      && !inputs.lint-only
+    if: ${{ !inputs.lint-only }}
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["ubuntu-24.04"]') }}
     timeout-minutes: 20
     permissions:

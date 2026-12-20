@@ -7,7 +7,7 @@ Shared CI, release and configuration for Home Assistant custom integrations
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift, Marketplace readiness (including nightly) |
+| `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift, Marketplace readiness (nightly only when `main` changed) |
 | `.github/workflows/ha-release.yml` | Reusable HACS release for tags `v*` |
 | `.github/workflows/ha-actionlint.yml` | Reusable actionlint for the calling repository |
 | `.github/workflows/ci.yml` | CI of this repository: Ruff, tests with 100 % coverage, shellcheck |
@@ -50,6 +50,7 @@ jobs:
   ci:
     uses: rosch100/ha-integration-common/.github/workflows/ha-ci.yml@<sha> # v1.0.1
     permissions:
+      actions: read
       contents: read
       pull-requests: write
     with:

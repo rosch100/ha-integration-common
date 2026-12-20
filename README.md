@@ -10,7 +10,7 @@ Shared CI, release and configuration for Home Assistant custom integrations
 | `.github/workflows/ha-ci.yml` | Reusable CI: Ruff, pytest, HACS validate, hassfest, drift, Marketplace readiness (nightly only when `main` changed) |
 | `.github/workflows/ha-release.yml` | Reusable HACS release for tags `v*` |
 | `.github/workflows/ha-actionlint.yml` | Reusable actionlint for the calling repository |
-| `.github/workflows/ci.yml` | CI of this repository: Ruff, tests with 100 % coverage, shellcheck |
+| `.github/workflows/ci.yml` | CI of this repository: Ruff, tests with 100 % coverage, shellcheck (nightly only when `main` changed) |
 | `.github/workflows/lint.yml` | actionlint for the workflow files of this repository |
 | `tests/` | Tests of the shared module and of `scripts/check-drift.sh` |
 | `scripts/check-drift.sh` | Checks that a consumer repository matches the templates |

@@ -18,7 +18,7 @@ Shared CI, release and configuration for Home Assistant custom integrations
 | `templates/` | Files that consumers must keep identical (see drift check) |
 | `modules/shutdown_calibration.py` | Automatic calibration of the shutdown settings (retry backoff, OS shutdown source, problem log); copied into `custom_components/<domain>/` |
 | `modules/os_shutdown_measurement.py` | Pure helpers to parse and store measured OS shutdown duration; copied into `custom_components/<domain>/` |
-| `modules/os_shutdown_measure.py` | Home Assistant helpers for OS shutdown measurement (Store, HassOS journal, guided/ping); copied into `custom_components/<domain>/`; covered by consumer tests |
+| `modules/os_shutdown_measure.py` | Home Assistant helpers for OS shutdown measurement (Store, Supervisor host logs with timestamps, guided/ping); copied into `custom_components/<domain>/`; covered by consumer tests. Host-log measurement needs Home Assistant 2026.12 and Supervisor. |
 | `modules/controls.py` | Shared writable config entity bases (`IntegrationControl`, `OptionControl`, `OptionSwitch`); copied into `custom_components/<domain>/` |
 
 ## Checks of this repository
